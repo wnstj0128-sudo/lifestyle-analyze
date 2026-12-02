@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Life Pattern Graph Dashboard</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="side-panel">
+        <header class="brand-row">
+          <div>
+            <p class="eyebrow">Webcam Observer</p>
+            <h1>Life Graph</h1>
+          </div>
+          <span id="clock" class="clock">--:--</span>
+        </header>
+
+        <section class="tool-panel camera-panel" aria-label="카메라 관찰">
+          <div class="camera-wrap">
+            <video id="camera" autoplay muted playsinline></video>
+            <canvas id="analysisCanvas" width="160" height="90" aria-hidden="true"></canvas>
+            <div class="camera-overlay">
+              <span id="cameraStatus">대기</span>
+              <strong id="liveLabel">관찰 준비</strong>
+            </div>
+          </div>
+          <div class="control-grid">
+            <button id="startCamera" class="primary-action" type="button">카메라 시작</button>
+            <button id="stopCamera" type="button">정지</button>
+            <button id="sampleData" type="button">샘플 하루</button>
+            <button id="exportData" type="button">JSON 내보내기</button>
+          </div>
+          <div class="sensor-readout" aria-label="실시간 센서 값">
+            <div>
+              <span>확신도</span>
+              <strong id="confidenceValue">0%</strong>
+            </div>
+            <div>
+              <span>움직임</span>
+              <strong id="motionValue">0.00</strong>
+            </div>
+            <div>
+              <span>환경</span>
+              <strong id="lightValue">-</strong>
+            </div>
+            <div>
+              <span>위치</span>
+              <strong id="locationValue">-</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="tool-panel" aria-label="수동 라벨">
+          <div class="section-head compact">
+            <h2>현재 행동</h2>
+            <span id="manualTimer">자동</span>
+          </div>
+          <div id="manualLabels" class="label-grid"></div>
+          <label class="note-field">
+            <span>메모</span>
+            <textarea id="quickNote" rows="3" placeholder="예: 카페에서 논문 읽기"></textarea>
+          </label>
+          <button id="applyNote" type="button" class="wide-action">현재 구간에 저장</button>
+        </section>
+
+        <section class="tool-panel" aria-label="사용자 프로필">
+          <div class="section-head compact">
+            <h2>사용자 정보</h2>
+            <button id="saveProfile" type="button">저장</button>
+          </div>
+          <form id="profileForm" class="profile-form">
+            <label>
+              <span>이름</span>
+              <input name="name" autocomplete="name" />
+            </label>
+            <label>
+              <span>직업</span>
+              <input name="occupation" />
+            </label>
+            <label>
+              <span>주요 목표</span>
+              <input name="primaryGoal" />
+            </label>
+            <label>
+              <span>하루 집중 목표</span>
+              <input name="focusTargetHours" type="number" min="1" max="16" step="0.5" />
+            </label>
+            <label>
+              <span>휴대폰 한도</span>
+              <input name="phoneLimitHours" type="number" min="0.5" max="12" step="0.5" />
+            </label>
+            <label>
+              <span>수면 목표</span>
+              <input name="sleepTargetHours" type="number" min="4" max="12" step="0.5" />
+            </label>
+            <label>
+              <span>식사 리듬</span>
+              <input name="mealWindows" />
+            </label>
+            <label>
+              <span>생활권</span>
+              <input name="homeBase" />
+            </label>
+          </form>
+        </section>
+      </aside>
+
+      <main class="dashboard">
+        <section class="top-bar">
+          <div>
+            <p class="eyebrow">Today Dataset</p>
+            <h2 id="dayTitle">오늘의 생활 패턴</h2>
+          </div>
+          <div class="day-actions">
+            <button id="resetToday" type="button">오늘 초기화</button>
+          </div>
+        </section>
+
+        <section id="kpiGrid" class="kpi-grid" aria-label="핵심 지표"></section>
+
+        <section class="work-grid">
+          <div class="tool-panel timeline-panel">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Observed Timeline</p>
+                <h2>하루 행동 흐름</h2>
+              </div>
+              <span id="eventCount">0개 구간</span>
+            </div>
+            <div id="timeline" class="timeline"></div>
+          </div>
+
+          <div class="tool-panel graph-panel">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Graph RAG</p>
+                <h2>생활 지식 그래프</h2>
+              </div>
+              <span id="graphStats">0 nodes</span>
+            </div>
+            <svg id="graphSvg" viewBox="0 0 720 420" role="img" aria-label="생활 패턴 그래프"></svg>
+          </div>
+        </section>
+
+        <section class="work-grid bottom-grid">
+          <div class="tool-panel">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Coaching</p>
+                <h2>교정 제안</h2>
+              </div>
+              <span id="ragStatus">근거 없음</span>
+            </div>
+            <div id="recommendations" class="recommendations"></div>
+          </div>
+
+          <div class="tool-panel">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Evidence Log</p>
+                <h2>기록 데이터</h2>
+              </div>
+              <span id="storageStatus">로컬 저장</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>시간</th>
+                    <th>행동</th>
+                    <th>근거</th>
+                    <th>메모</th>
+                  </tr>
+                </thead>
+                <tbody id="evidenceTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="./app.js"></script>
+  </body>
+</html>
